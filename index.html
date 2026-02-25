@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ciber-Q Terminal</title>
+    <style>
+        :root { --neon-green: #00ff41; --dark-bg: #050505; }
+        body { background: var(--dark-bg); font-family: 'Courier New', monospace; color: var(--neon-green); margin: 0; display: flex; justify-content: center; align-items: center; height: 100vh; overflow: hidden; }
+        #terminal { width: 90vw; height: 85vh; max-width: 400px; background: #000; border: 2px solid var(--neon-green); border-radius: 15px; position: relative; display: flex; flex-direction: column; box-shadow: 0 0 20px rgba(0, 255, 65, 0.2); }
+        header { padding: 10px; border-bottom: 1px solid var(--neon-green); display: flex; justify-content: space-between; font-size: 10px; }
+        .screen { flex-grow: 1; display: none; flex-direction: column; align-items: center; padding: 20px; text-align: center; }
+        .active { display: flex; }
+        .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; width: 100%; margin-top: 20px; }
+        .btn { background: transparent; border: 1px solid var(--neon-green); color: var(--neon-green); padding: 20px 5px; font-family: inherit; font-size: 12px; font-weight: bold; cursor: pointer; text-transform: uppercase; }
+        .btn:active { background: var(--neon-green); color: #000; }
+        .overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.95); z-index: 10; display: none; justify-content: center; align-items: center; }
+        .modal { border: 2px solid var(--neon-green); padding: 20px; width: 80%; background: #000; }
+        .confirm-btn { background: none; border: 1px solid var(--neon-green); color: var(--neon-green); padding: 10px; margin: 10px; cursor: pointer; width: 80px; }
+        .cancel-btn { background: none; border: 1px solid #f44; color: #f44; padding: 10px; margin: 10px; cursor: pointer; width: 80px; }
+        .loader { width: 40px; height: 40px; border: 3px solid #111; border-top: 3px solid var(--neon-green); border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 20px; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        .emoji { font-size: 60px; margin-bottom: 10px; }
+        .close-btn { position: absolute; right: 15px; top: 15px; cursor: pointer; font-size: 18px; }
+        .wifi-list { width: 100%; text-align: left; font-size: 11px; }
+        .wifi-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #222; }
+    </style>
+</head>
+<body>
+<div id="terminal">
+    <header><span>CIBER-Q v1.0</span><span id="clock">00:00</span><span>PWR: [||||]</span></header>
+    
+    <div id="main-screen" class="screen active">
+        <h2 style="font-size: 16px;">ГЛАВНОЕ МЕНЮ</h2>
+        <div class="menu-grid">
+            <button class="btn" onclick="ask('WiFi R1')">WiFi R1</button>
+            <button class="btn" onclick="ask('blu hack')">blu hack</button>
+            <button class="btn" onclick="ask('WiFi hack')">WiFi hack</button>
+            <button class="btn" onclick="ask('Wi Fi R2')">Wi Fi R2</button>
+        </div>
+    </div>
+
+    <div id="confirm-overlay" class="overlay">
+        <div class="modal">
+            <h3>ВЫ УВЕРЕНЫ?</h3>
+            <p id="task-name" style="font-size: 10px; color: #888;"></p>
+            <button class="confirm-btn" onclick="run()">ДА</button>
+            <button class="cancel-btn" onclick="hide()">НЕТ</button>
+        </div>
+    </div>
+
+    <div id="load-overlay" class="overlay" style="flex-direction:column">
+        <div class="loader"></div><p>ЗАГРУЗКА...</p>
+    </div>
+
+    <div id="r1-screen" class="screen">
+        <span class="close-btn" onclick="reset()">❌</span>
+        <div class="emoji">😊</div><h2>ПОДКЛЮЧЕНО</h2>
+        <p>Pass: YOUTUBE201201</p><p>Качество: 95%</p>
+    </div>
+
+    <div id="blu-screen" class="screen">
+        <span class="close-btn" onclick="reset()">❌</span>
+        <div class="emoji" style="color:#f44">!</div>
+        <h2 style="color:#f44">БЛЮТУЗ ГЛУШИТСЯ</h2>
+    </div>
+
+    <div id="r2-screen" class="screen">
+        <span class="close-btn" onclick="reset()">❌</span>
+        <h3>БЛИЖАЙШИЕ СЕТИ:</h3>
+        <div class="wifi-list">
+            <div class="wifi-item"><span>TP-Link_7A</span><span>pass: 88888888</span></div>
+            <div class="wifi-item"><span>Keenetic-01</span><span style="font-style:italic;color:#888">думаем...</span></div>
+            <div class="wifi-item"><span>iPhone_Ivan</span><span>pass: ivan1234</span></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let cur = "";
+    function ask(t){ cur=t; document.getElementById('task-name').innerText=t; document.getElementById('confirm-overlay').style.display='flex';}
+    function hide(){ document.getElementById('confirm-overlay').style.display='none';}
+    function reset(){ if(confirm("ПРЕКРАТИТЬ?")){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById('main-screen').classList.add('active');}}
+    function run(){ 
+        document.getElementById('confirm-overlay').style.display='none';
+        document.getElementById('load-overlay').style.display='flex';
+        setTimeout(()=>{
+            document.getElementById('load-overlay').style.display='none';
+            document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+            if(cur==='WiFi R1') document.getElementById('r1-screen').classList.add('active');
+            if(cur==='blu hack') document.getElementById('blu-screen').classList.add('active');
+            if(cur==='Wi Fi R2') document.getElementById('r2-screen').classList.add('active');
+            if(cur==='WiFi hack') {alert('WiFi глушится!'); reset();}
+        }, 2500);
+    }
+    setInterval(()=>{const n=new Date();document.getElementById('clock').innerText=n.getHours().toString().padStart(2,'0')+":"+n.getMinutes().toString().padStart(2,'0');},1000);
+</script>
+</body>
+</html>
+  
